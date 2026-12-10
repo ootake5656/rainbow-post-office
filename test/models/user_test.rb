@@ -89,4 +89,28 @@ class UserTest < ActiveSupport::TestCase
     assert_includes duplicate_user.errors.full_messages,
                     "メールアドレスはすでに登録されています"
   end
+  test "password confirmation must be present when creating a user" do
+    user = build(:user, password_confirmation: nil)
+
+    assert_not user.valid?
+    assert user.errors.of_kind?(:password_confirmation, :blank)
+  end
+
+  test "authenticates a persisted user with the correct password" do
+    user = create(:user)
+
+    assert_equal user, User.authenticate(user.email, "password")
+    assert user.reload.crypted_password.present?
+    assert_not_equal "password", user.crypted_password
+  end
+
+  test "does not authenticate with an incorrect password" do
+    user = create(:user)
+
+    assert_nil User.authenticate(user.email, "wrong-password")
+  end
+
+  test "does not authenticate an unregistered email" do
+    assert_nil User.authenticate("unregistered@example.com", "password")
+  end
 end
