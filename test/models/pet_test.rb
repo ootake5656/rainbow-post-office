@@ -25,4 +25,24 @@ class PetTest < ActiveSupport::TestCase
     assert_not pet.valid?
     assert pet.errors.of_kind?(:name, :blank)
   end
+  test "user can only register one pet" do
+    pet = create(:pet)
+    duplicate = build(:pet, user: pet.user)
+
+    assert_not duplicate.valid?
+    assert duplicate.errors.of_kind?(:user_id, :taken)
+  end
+
+  test "database rejects a second pet even when validations are skipped" do
+    pet = create(:pet)
+    duplicate = build(:pet, user: pet.user)
+
+    assert_raises ActiveRecord::RecordNotUnique do
+      Pet.transaction(requires_new: true) do
+        duplicate.save!(validate: false)
+      end
+    end
+
+    assert_equal 1, pet.user.pets.count
+  end
 end
