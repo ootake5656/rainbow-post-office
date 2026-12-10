@@ -1,4 +1,11 @@
 ENV["RAILS_ENV"] ||= "test"
+require "bundler/setup"
+require "simplecov"
+
+SimpleCov.start "rails" do
+  cover "app/**/*.rb"
+end
+
 require_relative "../config/environment"
 require "rails/test_help"
 
