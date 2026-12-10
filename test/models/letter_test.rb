@@ -18,4 +18,18 @@ class LetterTest < ActiveSupport::TestCase
 
     assert_not letter.reply_available?
   end
+  test "defaults to an unsent draft" do
+    letter = Letter.new
+
+    assert_equal "draft", letter.status
+    assert_nil letter.sent_at
+  end
+
+  test "allows an empty draft but requires content for confirmation" do
+    letter = build(:letter, content: " ")
+
+    assert letter.valid?
+    assert_not letter.valid?(:confirmation)
+    assert letter.errors.of_kind?(:content, :blank)
+  end
 end
