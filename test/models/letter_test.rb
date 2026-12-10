@@ -8,19 +8,9 @@ class LetterTest < ActiveSupport::TestCase
   end
 
   test "reply becomes available after the configured wait time" do
-    user = User.create!(
-      email: "letter-owner@example.com",
-      password: "password",
-      password_confirmation: "password"
-    )
-    pet = user.pets.create!(name: "こむぎ")
     wait_time = Rails.application.config.x.reply_wait_time
-    letter = pet.letters.create!(
-      content: "こむぎへの手紙",
-      status: "sent",
-      sent_at: Time.current - wait_time - 1.second
-    )
-    letter.create_reply!(content: "管理人からの手紙")
+    letter = create(:letter, status: "sent", sent_at: Time.current - wait_time - 1.second)
+    create(:reply, letter: letter)
 
     assert letter.reply_available?
 
