@@ -46,6 +46,13 @@ class PetsController < ApplicationController
   end
 
   def redirect_if_pet_registered
-    redirect_to root_path if current_user.pets.exists?
+    pet = current_user.pets.first
+    return unless pet
+
+    if pet.name.blank?
+      redirect_to root_path, alert: "ペット名が未登録のため、登録内容の確認が必要です"
+    else
+      redirect_to pet.owner_call_name.blank? ? owner_call_name_pets_path : root_path
+    end
   end
 end
