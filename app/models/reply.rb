@@ -1,5 +1,5 @@
 class Reply < ApplicationRecord
   belongs_to :letter
 
-  validates :content, presence: true
+  validates :content, :available_at, presence: true
 end

@@ -4,19 +4,17 @@ class Letter < ApplicationRecord
 
   scope :with_available_reply, lambda {
     joins(:reply)
-      .where(sent_at: ..(Time.current - Rails.application.config.x.reply_wait_time))
+      .where(replies: { available_at: ..Time.current })
   }
 
   validates :content, presence: true, on: :confirmation
 
   def reply_available_at
-    return unless sent_at
-
-    sent_at + Rails.application.config.x.reply_wait_time
+    reply&.available_at
   end
 
   def reply_available?
-    return false unless reply && reply_available_at
+    return false unless reply_available_at
 
     Time.current >= reply_available_at
   end

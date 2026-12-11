@@ -14,7 +14,7 @@ class LetterTest < ActiveSupport::TestCase
 
     assert letter.reply_available?
 
-    letter.update!(sent_at: Time.current)
+    letter.reply.update!(available_at: Time.current + wait_time)
 
     assert_not letter.reply_available?
   end

@@ -118,6 +118,43 @@ class RepliesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "all screens use the saved availability even after the wait setting changes" do
+    sign_in(@pet.user)
+    saved_available_at = @reply.available_at
+    original_wait = Rails.application.config.x.reply_wait_time
+
+    begin
+      travel_to saved_available_at - 1.second do
+        Rails.application.config.x.reply_wait_time = 0.seconds
+        get root_url
+        assert_select ".top-page__reply-notice", count: 0
+        get letters_url
+        assert_select "a[href='#{reply_path(@reply)}']", count: 0
+        get letter_url(@letter)
+        assert_select ".sent-letter__waiting", count: 1
+        get reply_url(@reply)
+        assert_redirected_to root_url
+        assert_nil @reply.reload.read_at
+      end
+
+      travel_to saved_available_at do
+        Rails.application.config.x.reply_wait_time = 1.day
+        get root_url
+        assert_select ".top-page__reply-notice[href='#{reply_path(@reply)}']", count: 1
+        get letters_url
+        assert_select "a[href='#{reply_path(@reply)}']", count: 1
+        get letter_url(@letter)
+        assert_select "a[href='#{reply_path(@reply)}']", count: 1
+        get reply_url(@reply)
+        assert_response :success
+        assert_equal Time.current, @reply.reload.read_at
+        assert_equal saved_available_at, @reply.available_at
+      end
+    ensure
+      Rails.application.config.x.reply_wait_time = original_wait
+    end
+  end
+
   private
 
   def sign_in(user)
