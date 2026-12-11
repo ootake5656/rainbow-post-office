@@ -1,5 +1,6 @@
 class LettersController < ApplicationController
   before_action :require_login        # 先にログイン状態を確認、未ログインなら移動
+  before_action :require_pet_registration, only: %i[new confirm confirmation send_letter]
 
   def index
     @letters = current_user.letters
@@ -21,17 +22,10 @@ class LettersController < ApplicationController
   end
 
   def new
-    @pet = current_user.pets.first
-    return redirect_to new_pet_path, alert: "先にペット名を登録してください" unless @pet
-    # Petが登録されていない場合は手紙の宛先が存在しないのでペット名入力画面に移動
-
     @letter = draft_letter_for(@pet)
   end
 
   def confirm
-    @pet = current_user.pets.first
-    return redirect_to new_pet_path, alert: "先にペット名を登録してください" unless @pet
-
     @letter = draft_letter_for(@pet)
     @letter.assign_attributes(letter_params)
 
@@ -43,17 +37,11 @@ class LettersController < ApplicationController
   end
 
   def confirmation
-    @pet = current_user.pets.first
-    return redirect_to new_pet_path, alert: "先にペット名を登録してください" unless @pet
-
     @letter = @pet.letters.where(status: "draft").order(updated_at: :desc).first
     redirect_to new_letter_path, alert: "確認する手紙がありません" unless @letter
   end
 
   def send_letter
-    @pet = current_user.pets.first
-    return redirect_to new_pet_path, alert: "先にペット名を登録してください" unless @pet
-
     @letter = @pet.letters.where(status: "draft").order(updated_at: :desc).first
     return redirect_to new_letter_path, alert: "送信する手紙がありません" unless @letter
 
@@ -103,6 +91,18 @@ class LettersController < ApplicationController
   end
 
   private
+
+  def require_pet_registration
+    @pet = current_user.pets.first
+
+    if !@pet
+      redirect_to new_pet_path, alert: "先にペット名を登録してください"
+    elsif @pet.name.blank?
+      redirect_to root_path, alert: "ペット名が未登録のため、登録内容の確認が必要です"
+    elsif @pet.owner_call_name.blank?
+      redirect_to owner_call_name_pets_path, alert: "先に飼い主の呼び名を登録してください"
+    end
+  end
 
   def draft_letter_for(pet)
     pet.letters.where(status: "draft").order(updated_at: :desc).first_or_initialize
