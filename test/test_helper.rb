@@ -4,6 +4,7 @@ require "simplecov"
 
 SimpleCov.start "rails" do
   cover "app/**/*.rb"
+  merge_subprocesses true
 end
 
 require_relative "../config/environment"

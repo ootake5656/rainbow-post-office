@@ -18,7 +18,8 @@ FactoryBot.define do
   end
 
   factory :reply do
-    letter
+    letter { association(:letter, status: "sent", sent_at: Time.current.change(usec: 0)) }
+    available_at { letter.sent_at + Rails.application.config.x.reply_wait_time }
     content { "管理人からの手紙" }
   end
 end

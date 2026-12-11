@@ -73,6 +73,7 @@ class LettersControllerTest < ActionDispatch::IntegrationTest
       assert_redirected_to delivery_letters_url
       assert_equal "sent", draft.reload.status
       assert_equal Time.current, draft.sent_at
+      assert_equal draft.sent_at + Rails.application.config.x.reply_wait_time, draft.reply.available_at
       assert_equal ManagerReplyTemplate.render(pet: pet), draft.reply.content
     end
 
@@ -166,6 +167,26 @@ class LettersControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_letter_url
     assert_equal "draft", other_draft.reload.status
     assert_nil other_draft.sent_at
+  end
+
+  test "rolls back sending when the reply availability is missing" do
+    pet = create(:pet)
+    draft = create(:letter, pet: pet)
+    sign_in(pet.user)
+    # Reject the availability on the actual Reply validation path.
+    validator = lambda do |reply|
+      reply.available_at = nil
+    end
+    Reply.set_callback(:validation, :before, validator)
+    begin
+      assert_no_difference([ "Letter.count", "Reply.count" ]) { post send_letter_letters_url }
+      assert_response :unprocessable_entity
+      assert_equal "draft", draft.reload.status
+      assert_nil draft.sent_at
+      assert_nil draft.reply
+    ensure
+      Reply.skip_callback(:validation, :before, validator)
+    end
   end
 
   private

@@ -61,7 +61,10 @@ class LettersController < ApplicationController
       @letter.status = "sent"
       @letter.sent_at = Time.current
       @letter.save!(context: :confirmation)
-      @letter.create_reply!(content: ManagerReplyTemplate.render(pet: @pet))
+      @letter.create_reply!(
+        content: ManagerReplyTemplate.render(pet: @pet),
+        available_at: @letter.sent_at + Rails.application.config.x.reply_wait_time
+      )
     end
 
     redirect_to delivery_letters_path
