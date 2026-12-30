@@ -384,3 +384,5 @@ ReactやNext.jsなどについては卒業制作の段階では導入せず、�
 ## 12. ER図
 
 ![ER図](docs/er_diagram.png)
+本リリースで実装予定の日記機能を含みます。
+diariesテーブルでは、user_idとdiary_dateの組み合わせにユニーク制約を設定する予定です。
