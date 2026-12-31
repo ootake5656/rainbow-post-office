@@ -80,7 +80,7 @@ class RepliesControllerTest < ActionDispatch::IntegrationTest
       get reply_url(@reply)
 
       assert_response :success
-      assert_select "a[href='#{letter_path(@letter)}']", text: "この返事に対応する手紙を読む"
+      assert_select "a[href='#{letter_path(@letter)}']", text: "あなたが送った手紙を読む"
       get letter_url(@letter)
       assert_response :success
       assert_select ".sent-letter__body", text: @letter.content

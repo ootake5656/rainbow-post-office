@@ -10,11 +10,11 @@
     </article>
 
     <% if @reply %>
-      <%= link_to "対応する返事を読む",
+      <%= link_to "届いたお手紙を読む",
                   reply_path(@reply),
                   class: "sent-letter__reply-link" %>
     <% else %>
-      <p class="sent-letter__waiting">管理人からの返事を待っています</p>
+      <p class="sent-letter__waiting">虹の麓からのお返事を待っています</p>
     <% end %>
 
     <%= link_to "手紙一覧へ戻る",

@@ -4,7 +4,7 @@
       <h1 class="letter-list__title">手紙一覧</h1>
       <p class="letter-list__description">
         あの子へ送った手紙と、<br>
-        管理人から届いた手紙を読み返せます
+        虹の麓から届いたお返事を読み返せます
       </p>
     </header>
 
@@ -22,7 +22,7 @@
                 <%= letter.pet.name %>ちゃんへの手紙
               </span>
               <% if letter.reply_available? && !letter.reply.read_at? %>
-                <span class="letter-list__item-status">返事が届いています</span>
+                <span class="letter-list__item-status">お返事が届いています</span>
               <% end %>
             <% end %>
           <% end %>
@@ -33,7 +33,7 @@
     </section>
 
     <section class="letter-list__section">
-      <h2 class="letter-list__section-title">届いた返事</h2>
+      <h2 class="letter-list__section-title">届いたお返事</h2>
 
       <% if @letters_with_available_reply.any? %>
         <div class="letter-list__items">
@@ -42,7 +42,7 @@
               <span class="letter-list__item-date">
                 <%= l letter.reply_available_at, format: :short %>
               </span>
-              <span class="letter-list__item-label">管理人からの手紙</span>
+              <span class="letter-list__item-label">虹の麓からのお返事</span>
               <% unless letter.reply.read_at? %>
                 <span class="letter-list__item-status">未読</span>
               <% end %>
@@ -50,7 +50,7 @@
           <% end %>
         </div>
       <% else %>
-        <p class="letter-list__empty">まだ届いた返事はありません</p>
+        <p class="letter-list__empty">まだ届いたお返事はありません</p>
       <% end %>
     </section>
 
